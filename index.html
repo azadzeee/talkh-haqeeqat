@@ -18,7 +18,7 @@ dialog::backdrop{background:#00130de0;backdrop-filter:blur(5px)}dialog .urdu{fon
 <section class="section" id="delhi"><div class="wrap"><h2>Delhi • India</h2><p class="lead">Hamari featured location: Delhi, India. Ye map general Delhi location dikhata hai, koi private office address nahi.</p><iframe class="map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.openstreetmap.org/export/embed.html?bbox=76.98%2C28.48%2C77.39%2C28.84&layer=mapnik&marker=28.6139%2C77.2090" title="Delhi map"></iframe><div class="center" style="margin-top:18px"><a class="btn ghost" href="https://www.google.com/maps/search/?api=1&query=Delhi%2CIndia" rel="noopener" target="_blank">Open Delhi Map</a></div></div></section></main>
 <footer><div class="urdu" dir="rtl" lang="ur">تلخ حقیقت — گمنام شاعر</div><p>Alfaaz jo dil se niklein, dil tak pahunchein.</p><a class="btn" href="https://www.instagram.com/__talkhhaqeeqat/" rel="noopener" target="_blank">◎ Follow @__talkhhaqeeqat</a><div class="actions" style="margin-top:16px"><a class="btn" href="https://www.instagram.com/__talkhhaqeeqat/" target="_blank" rel="noopener noreferrer">Instagram</a><a class="btn ghost" href="https://whatsapp.com/channel/0029VbDowWv8vd1UkPRcB51H" target="_blank" rel="noopener noreferrer">WhatsApp Channel</a><a class="btn ghost" href="https://t.me/+ock5LAsxR-I4NDNk" target="_blank" rel="noopener noreferrer">Telegram</a><a class="btn ghost" href="https://wa.me/919457103214" target="_blank" rel="noopener noreferrer">WhatsApp Chat</a></div><p style="font-size:12px;color:#c6d0c4">© <span id="year"></span> Talkh Haqeeqat</p></footer><a aria-label="Instagram" class="btn floating" href="https://www.instagram.com/__talkhhaqeeqat/" rel="noopener" target="_blank">◎ Instagram</a>
 <audio id="siteMusic" preload="auto" loop autoplay playsinline src="https://files.catbox.moe/qun3pt.mp3"></audio>
-<dialog id="welcome" aria-labelledby="welcomeTitle"><button id="closeWelcome" class="modal-close" aria-label="Close welcome" type="button">×</button><div class="urdu" lang="ur" dir="rtl">تلخ حقیقت</div><h2 id="welcomeTitle">Khush Aamdeed</h2><p>Dil se nikle alfaaz, dil tak pahunchein. Hamari community se judein aur roz naye ehsaas paayein.</p><div class="modal-actions"><a class="btn" href="https://www.instagram.com/__talkhhaqeeqat/" target="_blank" rel="noopener noreferrer">Follow on Instagram</a><a class="btn" href="https://whatsapp.com/channel/0029VbDowWv8vd1UkPRcB51H" target="_blank" rel="noopener noreferrer">Join WhatsApp Channel</a><a class="btn ghost" href="https://t.me/+ock5LAsxR-I4NDNk" target="_blank" rel="noopener noreferrer">Join Telegram</a></div><button class="btn ghost" type="button" id="enterSite">Website Dekhein</button></dialog>
+<dialog id="welcome" aria-labelledby="welcomeTitle"><button id="closeWelcome" class="modal-close" aria-label="Close welcome" type="button">×</button><div class="urdu" lang="ur" dir="rtl">تلخ حقیقت</div><h2 id="welcomeTitle">Khush Aamdeed</h2><p>Dil se nikle alfaaz, dil tak pahunchein. Hamari community se judein aur roz naye ehsaas paayein.</p><div class="modal-actions"><a class="btn" href="https://www.instagram.com/__talkhhaqeeqat/" target="_blank" rel="noopener noreferrer">Follow on Instagram</a><a class="btn" href="https://whatsapp.com/channel/0029VbDowWv8vd1UkPRcB51H" target="_blank" rel="noopener noreferrer">Join WhatsApp Channel</a><a class="btn ghost" href="https://t.me/+ock5LAsxR-I4NDNk" target="_blank" rel="noopener noreferrer">Join Telegram</a></div><button class="btn ghost" type="button" id="enterSite">♫ Music ON &amp; Website Dekhein</button></dialog>
 <script>
 const $ = id => document.getElementById(id);
 $('year').textContent = new Date().getFullYear();
@@ -47,22 +47,21 @@ $('copyPrepared').addEventListener('click', async () => {
   catch(e) { $('prepared').focus(); $('prepared').select(); }
 });
 
-const audio=$('siteMusic'), musicButton=$('musicToggle');
-let musicWanted=true, localTried=false;
+const audio=$('siteMusic'), musicButton=$('musicToggle'), modal=$('welcome');
+let musicWanted=true;
 audio.volume=1; audio.muted=false;
-function setMusicLabel(){const playing=!audio.paused&&!audio.error;musicButton.textContent=playing?'♫ Music OFF':'♫ Music ON';musicButton.setAttribute('aria-pressed',String(playing));}
-async function startMusic(){if(!musicWanted)return;try{await audio.play();}catch(e){if(e.name!=='NotAllowedError'&&audio.error)fallbackMusic();}setMusicLabel();}
-function fallbackMusic(){if(!localTried){localTried=true;audio.src='assets/music.mp3';audio.load();startMusic();}else{musicButton.title='Audio unavailable. Upload assets/music.mp3 to GitHub.';setMusicLabel();}}
-audio.addEventListener('error',fallbackMusic);
-audio.addEventListener('play',setMusicLabel);audio.addEventListener('pause',setMusicLabel);
-musicButton.addEventListener('click',()=>{if(audio.paused){musicWanted=true;startMusic();}else{musicWanted=false;audio.pause();}});
-document.addEventListener('click',e=>{if(!e.target.closest('#musicToggle')&&musicWanted&&audio.paused)startMusic();});
-const modal=$('welcome');
+function setMusicLabel(){musicButton.textContent=audio.paused?'♫ Music ON':'♫ Music OFF';musicButton.setAttribute('aria-pressed',String(!audio.paused));}
+function startMusic(){if(!musicWanted)return;audio.muted=false;audio.play().then(()=>{musicButton.title='Music playing';setMusicLabel()}).catch(e=>{musicButton.title=e.name==='NotAllowedError'?'Tap Music ON to play':'Music unavailable: check MP3 link';setMusicLabel()});}
+audio.addEventListener('playing',setMusicLabel);audio.addEventListener('pause',setMusicLabel);
+audio.addEventListener('error',()=>{musicButton.title='MP3 could not load. Tap to retry.';musicButton.textContent='♫ Retry Music';});
+musicButton.addEventListener('click',()=>{if(audio.paused){musicWanted=true;if(audio.error)audio.load();startMusic()}else{musicWanted=false;audio.pause();}});
+function unlockMusic(e){if(e.target.closest('#musicToggle'))return;if(musicWanted&&audio.paused)startMusic();}
+document.addEventListener('click',unlockMusic,true);
+document.addEventListener('keydown',unlockMusic,true);
 function closeWelcome(){startMusic();if(typeof modal.close==='function')modal.close();else modal.removeAttribute('open');}
 $('closeWelcome').addEventListener('click',closeWelcome);$('enterSite').addEventListener('click',closeWelcome);
-modal.addEventListener('cancel',()=>startMusic());
 if(typeof modal.showModal==='function')modal.showModal();else modal.setAttribute('open','');
-startMusic();
+startMusic();window.addEventListener('load',startMusic,{once:true});
 const counterStart=9457103214, openedAt=Date.now();
 function tick(){const now=new Date();$('delhiTime').textContent=new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).format(now); $('visitors').textContent=(counterStart+13*Math.floor((Date.now()-openedAt)/1000)).toLocaleString('en-IN')}
 tick();setInterval(tick,1000);
